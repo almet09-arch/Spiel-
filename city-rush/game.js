@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const root = $('world');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xb9d7ec);
-scene.fog = new THREE.FogExp2(0xb9d7ec, 0.00105);
+scene.fog = new THREE.FogExp2(0xd8efff, 0.00105);
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 900);
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
@@ -21,12 +21,12 @@ const lerp = (a,b,t)=>a+(b-a)*t;
 const rand = (a,b)=>a+Math.random()*(b-a);
 const mat = (color, roughness=.8, metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const mats = {
- road:mat(0x343b43), sidewalk:mat(0xa6a9a7), line:mat(0xf0f0e9), grass:mat(0x47724f),
+ road:mat(0x596168), sidewalk:mat(0xc5c8c3), line:mat(0xffffff), grass:mat(0x83b978),
  glass:new THREE.MeshStandardMaterial({color:0x273b58,roughness:.22,metalness:.5}),
  dark:mat(0x101521,.5,.3), white:mat(0xe6e8ed,.42,.25), tire:mat(0x111318), lamp:new THREE.MeshStandardMaterial({color:0xffe6a3,emissive:0xffbd63,emissiveIntensity:1.8})
 };
-const hemi = new THREE.HemisphereLight(0xc9dcff,0x293044,2.0); scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffe4c2,2.5); sun.position.set(-90,140,75); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-180;sun.shadow.camera.right=180;sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180; scene.add(sun);
+const hemi = new THREE.HemisphereLight(0xe5f4ff,0x617b59,2.8); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1d5,4.0); sun.position.set(-90,140,75); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-180;sun.shadow.camera.right=180;sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180; scene.add(sun);
 const ambient = new THREE.AmbientLight(0x7183b8,.25);scene.add(ambient);
 
 const world = new THREE.Group();scene.add(world);
@@ -37,14 +37,14 @@ function box(parent,w,h,d,material,x,y,z,cast=true){
 }
 function makeBuilding(x,z){
  const h=rand(16,82), w=rand(20,35), d=rand(20,35);
- const palette=[0xc9c3b6,0xb7c4c8,0xd1c7b7,0x9eabb0,0xd8d5ca,0xaab7a8];
+ const palette=[0xe8dfce,0xd5e1e4,0xe6d6c2,0xc6d2d6,0xf0eee4,0xcbdcc8];
  const body=mat(palette[Math.floor(rand(0,palette.length))],.62,.18);
  const b=box(world,w,h,d,body,x,h/2,z); buildings.push({mesh:b,x,z,halfW:w/2,halfD:d/2});
  const floors=Math.floor(h/4.2);
  for(let f=1;f<floors;f++){
   const y=f*4.2;
   for(let side of [-1,1]){
-   const winMat=new THREE.MeshStandardMaterial({color:0x6a9bc0,emissive:Math.random()>.48?0x284d72:0x050b18,emissiveIntensity:.7,roughness:.28,metalness:.35});
+   const winMat=new THREE.MeshStandardMaterial({color:0x8dbbd4,emissive:Math.random()>.48?0x284d72:0x050b18,emissiveIntensity:.7,roughness:.28,metalness:.35});
    const win=box(world,w*.72,.95,.12,winMat,x,y,z+side*(d/2+.07),false);
    const win2=box(world,.12,.95,d*.72,winMat,x+side*(w/2+.07),y,z,false);
   }
@@ -63,7 +63,7 @@ function makeLamp(x,z){
  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.25,8,8),mats.lamp);bulb.position.set(1.15,5.65,0);g.add(bulb);
 }
 function buildCity(){
- const ground=box(world,citySpan+230,.8,citySpan+230,mat(0x263a3c),0,-.55,0,false);
+ const ground=box(world,citySpan+230,.8,citySpan+230,mat(0x73936e),0,-.55,0,false);
  for(let i=0;i<=grid;i++){
   const p=-citySpan/2+roadWidth/2+i*(block+roadWidth);
   box(world,roadWidth,.12,citySpan,mats.road,p,.02,0,false);
@@ -238,7 +238,7 @@ function renderPanel(which){
 }
 function setLighting(){
  if(night){scene.background.set(0x111a32);scene.fog.color.set(0x111a32);scene.fog.density=.0018;hemi.intensity=.55;sun.intensity=.55;sun.color.set(0x8e9bff);ambient.intensity=.45;mats.lamp.emissiveIntensity=2.8;}
- else{scene.background.set(0xb9d7ec);scene.fog.color.set(0xb9d7ec);scene.fog.density=.00105;hemi.intensity=2.25;sun.intensity=3.0;sun.color.set(0xffe4c2);ambient.intensity=.25;mats.lamp.emissiveIntensity=.3;}
+ else{scene.background.set(0xd8efff);scene.fog.color.set(0xd8efff);scene.fog.density=.00105;hemi.intensity=2.8;sun.intensity=4.0;sun.color.set(0xffe4c2);ambient.intensity=.25;mats.lamp.emissiveIntensity=.3;}
  $('weather-label').textContent=night?'NEON NIGHT':'CLEAR DAY';
 }
 setLighting();
