@@ -277,7 +277,11 @@ function update(dt){
  const old=player.position.clone();
  const moveX=Math.sin(carState.heading)*carState.speed*dt*.42;
  const moveZ=Math.cos(carState.heading)*carState.speed*dt*.42;
- const blocked=(x,z)=>buildings.some(b=>Math.abs(x-b.x)<b.halfW+3.1&&Math.abs(z-b.z)<b.halfD+3.1);
+ const blocked=(x,z)=>buildings.some(b=>{
+   const dx=Math.max(Math.abs(x-b.x)-b.halfW,0);
+   const dz=Math.max(Math.abs(z-b.z)-b.halfD,0);
+   return dx*dx+dz*dz<5.2*5.2;
+  });
  if(!blocked(player.position.x+moveX,player.position.z))player.position.x+=moveX;
  else carState.speed=0;
  if(!blocked(player.position.x,player.position.z+moveZ))player.position.z+=moveZ;
