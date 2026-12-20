@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#080d18">
+  <title>SLITHER ARENA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./"><span class="brand-mark">◉</span> SLITHER<span>ARENA</span></a>
+      <div class="top-stats"><span>BEST <b id="bestTop">0</b></span><span>MODE <b>SOLO</b></span></div>
+    </header>
+    <section class="stage">
+      <canvas id="game" aria-label="Snake Arena Spielfeld"></canvas>
+      <div class="hud">
+        <div class="score-card"><small>YOUR SCORE</small><strong id="score">0</strong></div>
+        <div class="leaderboard"><div class="lb-title">🏆 TOP SNAKES</div><ol id="leaders"></ol></div>
+      </div>
+      <div class="overlay" id="overlay">
+        <div class="panel">
+          <div class="eyebrow">THE ARENA IS YOURS</div>
+          <h1>SLITHER<span>ARENA</span></h1>
+          <p>Werde länger. Überliste die anderen. Erobere die Arena.</p>
+          <label for="nickname">DEIN NAME</label>
+          <input id="nickname" maxlength="14" value="Player" autocomplete="off">
+          <button id="play">SPIEL STARTEN <span>→</span></button>
+          <div class="help">Maus bewegen zum Steuern <i>•</i> Leertaste halten für Boost</div>
+        </div>
+      </div>
+      <div class="mobile-hint" id="mobileHint">Zum Steuern über das Spielfeld ziehen · Boost-Taste rechts halten</div>
+      <button class="boost" id="boost" aria-label="Boost">BOOST<br>»</button>
+    </section>
+    <footer><span>SLITHER ARENA</span><span>COLLECT • GROW • SURVIVE</span><span id="status">READY</span></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
