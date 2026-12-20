@@ -144,7 +144,7 @@ function createCar(def){
 }
 let player=createCar(currentDef);world.add(player);
 const carState={speed:0,heading:0,steer:0,dist:0,cameraMode:0};
-player.position.set(0,0,0);
+player.position.set(40,0,40);
 const traffic=[];
 function createTraffic(){
  for(let i=0;i<20;i++){
@@ -166,6 +166,7 @@ function addMissionMarkers(){
  }
 }
 addMissionMarkers();
+checkpoints.forEach(c=>c.visible=false);
 const missions=[
  {id:'sprint',name:'DOWNTOWN SPRINT',desc:'Fahre durch alle 5 violetten Checkpoints.',reward:1800,xp:120,kind:'checkpoints'},
  {id:'explore',name:'CITY EXPLORER',desc:'Lege 2,5 Kilometer in der Stadt zurück.',reward:950,xp:80,kind:'distance'},
