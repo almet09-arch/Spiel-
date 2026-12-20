@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#080b16">
+  <meta name="description" content="CITY RUSH – Fahre frei durch eine lebendige 3D-Stadt.">
+  <title>CITY RUSH — Open World Driving</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <div id="game-root">
+    <div id="world"></div>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="CITY RUSH Start"><span class="brand-mark">CR</span><span>CITY<span class="brand-accent"> RUSH</span><small>OPEN WORLD DRIVER</small></span></a>
+      <div class="top-stats"><span class="status-dot"></span><span id="weather-label">CLEAR SKY</span><span class="top-divider"></span><span id="clock-label">18:42</span></div>
+      <button class="icon-btn" id="sound-btn" title="Sound umschalten" aria-label="Sound umschalten">♫</button>
+    </header>
+
+    <section id="main-menu" class="screen active">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> THE CITY IS YOURS</p>
+        <h1>OWN THE<br><em>STREETS.</em></h1>
+        <p class="hero-sub">Eine Stadt. Deine Regeln. Fahre, entdecke und werde zur Legende.</p>
+        <div class="hero-actions">
+          <button class="primary-btn" id="play-btn"><span>▶</span> JETZT FAHREN</button>
+          <button class="secondary-btn" data-screen="garage">GARAGE <span>↗</span></button>
+        </div>
+      </div>
+      <div class="menu-bottom"><span>01 / FREE ROAM</span><span>BUILT FOR THE NIGHT</span><span>THREE.JS EXPERIENCE</span></div>
+      <nav class="main-nav">
+        <button class="nav-item selected" data-screen="home">HOME</button>
+        <button class="nav-item" data-screen="garage">GARAGE</button>
+        <button class="nav-item" data-screen="missions">MISSIONEN</button>
+        <button class="nav-item" data-screen="shop">SHOP</button>
+        <button class="nav-item" data-screen="settings">EINSTELLUNGEN</button>
+      </nav>
+    </section>
+
+    <section id="panel-screen" class="screen panel-screen">
+      <div class="panel-head"><div><p class="eyebrow">CITY RUSH / <span id="panel-kicker">GARAGE</span></p><h2 id="panel-title">DEINE GARAGE</h2></div><button class="close-btn" id="panel-close">×</button></div>
+      <div id="panel-content" class="panel-content"></div>
+      <nav class="main-nav panel-nav">
+        <button class="nav-item" data-screen="home">HOME</button><button class="nav-item" data-screen="garage">GARAGE</button><button class="nav-item" data-screen="missions">MISSIONEN</button><button class="nav-item" data-screen="shop">SHOP</button><button class="nav-item" data-screen="settings">EINSTELLUNGEN</button>
+      </nav>
+    </section>
+
+    <section id="pause-screen" class="screen pause-screen">
+      <p class="eyebrow">CITY RUSH / PAUSED</p><h2>PAUSE.</h2><p>Die Stadt wartet auf dich.</p>
+      <button class="primary-btn" id="resume-btn">WEITERFAHREN</button><button class="secondary-btn" id="pause-home-btn">ZUM HAUPTMENÜ</button>
+    </section>
+
+    <section id="hud" aria-live="polite">
+      <div class="hud-top-left"><div class="pill"><span class="status-dot"></span> FREE ROAM</div><div class="mission-chip"><small>AKTIVE MISSION</small><strong id="hud-mission">Keine Mission</strong></div></div>
+      <div class="hud-top-right"><div class="cash-box"><small>GUTHABEN</small><strong id="hud-cash">$ 2,500</strong></div><div class="level-box"><small>LEVEL <b id="hud-level">1</b></small><div class="xp-track"><i id="xp-bar"></i></div></div></div>
+      <div class="hud-bottom-left"><canvas id="minimap" width="180" height="180"></canvas><div class="map-label">DOWNTOWN DISTRICT</div></div>
+      <div class="speed-panel"><div class="gear" id="gear-label">D</div><div class="speed"><strong id="speed-value">000</strong><span>KM/H</span></div><div class="speed-line"><i id="speed-bar"></i></div></div>
+      <div class="hud-bottom-right"><div class="distance-box"><small>GEFAHREN</small><strong id="distance-value">0.0 <span>KM</span></strong></div><button class="hud-pause" id="hud-pause">Ⅱ</button></div>
+      <div id="mission-toast" class="mission-toast"></div>
+      <div class="touch-controls" id="touch-controls">
+        <div class="touch-steer"><button data-control="left">◀</button><button data-control="right">▶</button></div>
+        <div class="touch-drive"><button data-control="brake">▼</button><button data-control="accelerate">▲</button></div>
+      </div>
+      <div class="control-hint">WASD / PFEILE · SPACE HANDBREMSE · C KAMERA · ESC PAUSE</div>
+    </section>
+    <div id="loading" class="loading"><div class="loader-logo">CR</div><div class="loader-track"><i></i></div><span>BUILDING YOUR CITY...</span></div>
+    <div id="toast" class="toast"></div>
+  </div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
