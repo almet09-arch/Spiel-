@@ -3,8 +3,8 @@ import * as THREE from 'three';
 const $ = (id) => document.getElementById(id);
 const root = $('world');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x8999bd);
-scene.fog = new THREE.FogExp2(0x8999bd, 0.00155);
+scene.background = new THREE.Color(0xb9d7ec);
+scene.fog = new THREE.FogExp2(0xb9d7ec, 0.00105);
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 900);
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
@@ -21,7 +21,7 @@ const lerp = (a,b,t)=>a+(b-a)*t;
 const rand = (a,b)=>a+Math.random()*(b-a);
 const mat = (color, roughness=.8, metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const mats = {
- road:mat(0x202633), sidewalk:mat(0x777e8d), line:mat(0xd6d8d8), grass:mat(0x354d49),
+ road:mat(0x343b43), sidewalk:mat(0xa6a9a7), line:mat(0xf0f0e9), grass:mat(0x47724f),
  glass:new THREE.MeshStandardMaterial({color:0x273b58,roughness:.22,metalness:.5}),
  dark:mat(0x101521,.5,.3), white:mat(0xe6e8ed,.42,.25), tire:mat(0x111318), lamp:new THREE.MeshStandardMaterial({color:0xffe6a3,emissive:0xffbd63,emissiveIntensity:1.8})
 };
@@ -37,9 +37,9 @@ function box(parent,w,h,d,material,x,y,z,cast=true){
 }
 function makeBuilding(x,z){
  const h=rand(16,82), w=rand(20,35), d=rand(20,35);
- const palette=[0x34445b,0x45536b,0x596275,0x303d52,0x6a7180,0x394b60];
+ const palette=[0xc9c3b6,0xb7c4c8,0xd1c7b7,0x9eabb0,0xd8d5ca,0xaab7a8];
  const body=mat(palette[Math.floor(rand(0,palette.length))],.62,.18);
- const b=box(world,w,h,d,body,x,h/2,z); buildings.push(b);
+ const b=box(world,w,h,d,body,x,h/2,z); buildings.push({mesh:b,x,z,halfW:w/2,halfD:d/2});
  const floors=Math.floor(h/4.2);
  for(let f=1;f<floors;f++){
   const y=f*4.2;
@@ -195,7 +195,7 @@ function updateStats(){
 }
 updateStats();
 
-let driving=false,paused=false,night=true,soundOn=false;
+let driving=false,paused=false,night=false,soundOn=false;
 const keys={};
 const touch={left:false,right:false,accelerate:false,brake:false};
 function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove('show'),2400);}
@@ -219,7 +219,7 @@ function renderPanel(which){
    const card=document.createElement('article');card.className='game-card'+(c.id===save.selected?' car-selected':'');
    card.innerHTML='<div class="car-visual">🚘</div><h3>'+c.name+'</h3><p>'+c.type+' · Höchstgeschwindigkeit '+c.speed+' km/h</p><div class="card-meta"><span>ACC '+c.accel+'</span><span>HANDLING '+c.handling.toFixed(2)+'</span></div>';
    const b=document.createElement('button');b.className='small-btn';b.textContent=c.id===save.selected?'AUSGEWÄHLT':save.owned.includes(c.id)?'FAHRZEUG WÄHLEN':'GESPERRT';
-   b.disabled=!save.owned.includes(c.id)||c.id===save.selected;b.onclick=()=>{save.selected=c.id;currentDef=c;world.remove(player);player=createCar(c);world.add(player);player.position.set(0,0,0);persist();renderPanel('garage');showToast(c.name+' AUSGEWÄHLT');};card.appendChild(b);grid.appendChild(card);
+   b.disabled=!save.owned.includes(c.id)||c.id===save.selected;b.onclick=()=>{save.selected=c.id;currentDef=c;world.remove(player);player=createCar(c);world.add(player);player.position.set(40,0,40);persist();renderPanel('garage');showToast(c.name+' AUSGEWÄHLT');};card.appendChild(b);grid.appendChild(card);
   });content.appendChild(grid);
  }else if(which==='missions'){
   const grid=document.createElement('div');grid.className='card-grid';
@@ -238,7 +238,7 @@ function renderPanel(which){
 }
 function setLighting(){
  if(night){scene.background.set(0x111a32);scene.fog.color.set(0x111a32);scene.fog.density=.0018;hemi.intensity=.55;sun.intensity=.55;sun.color.set(0x8e9bff);ambient.intensity=.45;mats.lamp.emissiveIntensity=2.8;}
- else{scene.background.set(0x91b3d2);scene.fog.color.set(0x91b3d2);scene.fog.density=.0012;hemi.intensity=2;sun.intensity=2.5;sun.color.set(0xffe4c2);ambient.intensity=.25;mats.lamp.emissiveIntensity=.3;}
+ else{scene.background.set(0xb9d7ec);scene.fog.color.set(0xb9d7ec);scene.fog.density=.00105;hemi.intensity=2.25;sun.intensity=3.0;sun.color.set(0xffe4c2);ambient.intensity=.25;mats.lamp.emissiveIntensity=.3;}
  $('weather-label').textContent=night?'NEON NIGHT':'CLEAR DAY';
 }
 setLighting();
@@ -275,8 +275,13 @@ function update(dt){
  const turnFactor=clamp(Math.abs(carState.speed)/32,0,1);
  carState.heading+=carState.steer*currentDef.handling*turnFactor*dt*(carState.speed>=0?1:-1)*1.5;
  const old=player.position.clone();
- player.position.x+=Math.sin(carState.heading)*carState.speed*dt*.42;
- player.position.z+=Math.cos(carState.heading)*carState.speed*dt*.42;
+ const moveX=Math.sin(carState.heading)*carState.speed*dt*.42;
+ const moveZ=Math.cos(carState.heading)*carState.speed*dt*.42;
+ const blocked=(x,z)=>buildings.some(b=>Math.abs(x-b.x)<b.halfW+3.1&&Math.abs(z-b.z)<b.halfD+3.1);
+ if(!blocked(player.position.x+moveX,player.position.z))player.position.x+=moveX;
+ else carState.speed=0;
+ if(!blocked(player.position.x,player.position.z+moveZ))player.position.z+=moveZ;
+ else carState.speed=0;
  player.rotation.y=carState.heading;
  // Soft boundaries keep free-roam inside the generated city footprint.
  const limit=citySpan*.68;
