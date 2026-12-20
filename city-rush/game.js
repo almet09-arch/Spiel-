@@ -170,7 +170,7 @@ checkpoints.forEach(c=>c.visible=false);
 const missions=[
  {id:'sprint',name:'DOWNTOWN SPRINT',desc:'Fahre durch alle 5 violetten Checkpoints.',reward:1800,xp:120,kind:'checkpoints'},
  {id:'explore',name:'CITY EXPLORER',desc:'Lege 2,5 Kilometer in der Stadt zurück.',reward:950,xp:80,kind:'distance'},
- {id:'delivery',name:'NIGHT DELIVERY',desc:'Erreiche den Park im Südwesten der Stadt.',reward:1250,xp:100,kind:'destination'}
+ {id:'delivery',name:'NIGHT DELIVERY',desc:'Erreiche den Park im Nordwesten der Stadt.',reward:1250,xp:100,kind:'destination'}
 ];
 let activeMission=null,missionProgress=0,missionStartDistance=0;
 function startMission(id){
@@ -270,7 +270,7 @@ function update(dt){
  if(brake)carState.speed-=42*dt;
  if(hand)carState.speed*=Math.pow(.94,dt*60);
  carState.speed=clamp(carState.speed,-22,maxSpeed);
- const steerInput=(left?1:0)-(right?1:0);
+ const steerInput=(right?1:0)-(left?1:0);
  carState.steer=lerp(carState.steer,steerInput,.12);
  const turnFactor=clamp(Math.abs(carState.speed)/32,0,1);
  carState.heading+=carState.steer*currentDef.handling*turnFactor*dt*(carState.speed>=0?1:-1)*1.5;
@@ -285,7 +285,7 @@ function update(dt){
  traffic.forEach(t=>{if(t.axis===0){t.mesh.position.x+=t.speed*dt;if(t.mesh.position.x>citySpan/2)t.mesh.position.x=-citySpan/2;}else{t.mesh.position.z+=t.speed*dt;if(t.mesh.position.z>citySpan/2)t.mesh.position.z=-citySpan/2;}});
  if(activeMission){
   if(activeMission.kind==='distance'&&carState.dist-missionStartDistance>=2500)completeMission();
-  if(activeMission.kind==='destination'&&player.position.distanceTo(new THREE.Vector3(-citySpan*.35,0,citySpan*.35))<20)completeMission();
+  if(activeMission.kind==='destination'&&player.position.distanceTo(new THREE.Vector3(-citySpan*.38,0,-citySpan*.38))<20)completeMission();
   if(activeMission.kind==='checkpoints'){
    const idx=missionProgress,cp=checkpoints[idx];
    if(cp&&player.position.distanceTo(cp.position)<12){cp.visible=false;missionProgress++;if(missionProgress>=checkpoints.length)completeMission();else checkpoints[missionProgress].visible=true;showToast('CHECKPOINT '+missionProgress+'/'+checkpoints.length);}
