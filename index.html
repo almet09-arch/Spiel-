@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#050505">
+<title>DOTRUN</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:#fff;font-family:Arial,Helvetica,sans-serif;touch-action:none}
+  body{display:flex;align-items:center;justify-content:center}
+  #app{width:min(100vw,680px);padding:16px;display:flex;flex-direction:column;gap:14px}
+  header{display:flex;justify-content:space-between;align-items:center}
+  .brand{font-size:13px;letter-spacing:5px;font-weight:800;color:#aaa}
+  .stats{display:flex;gap:22px;text-align:right}
+  .stat small{display:block;color:#777;font-size:10px;letter-spacing:2px;margin-bottom:4px}
+  .stat strong{font-size:20px;font-variant-numeric:tabular-nums}
+  #arena{width:100%;aspect-ratio:1/1;position:relative;background:#090909;border:1px solid #303030;border-radius:8px;overflow:hidden;box-shadow:0 0 45px #000}
+  canvas{display:block;width:100%;height:100%}
+  #overlay{position:absolute;inset:0;z-index:5;display:flex;pointer-events:auto;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:24px;text-align:center}
+  #panel{max-width:290px}
+  h1{font-size:34px;letter-spacing:7px;margin:0 0 12px}
+  #message{font-size:13px;line-height:1.6;color:#aaa;margin-bottom:22px}
+  button{position:relative;z-index:6;touch-action:manipulation;pointer-events:auto;cursor:pointer;border:0;border-radius:5px;background:#fff;color:#050505;font-size:12px;font-weight:800;letter-spacing:2px;padding:15px 26px;min-width:170px}
+  button:active{transform:scale(.97)}
+  footer{text-align:center;color:#666;font-size:11px;letter-spacing:1px}
+  @media(min-width:600px){#app{padding:22px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">DOTRUN</div>
+    <div class="stats">
+      <div class="stat"><small>PUNKTE</small><strong id="score">0</strong></div>
+      <div class="stat"><small>BESTWERT</small><strong id="best">0</strong></div>
+    </div>
+  </header>
+  <div id="arena">
+    <canvas id="game" width="600" height="600" aria-label="Spielfeld"></canvas>
+    <div id="overlay">
+      <div id="panel">
+        <h1 id="headline">DOTRUN</h1>
+        <div id="message">Steuere das weiße Quadrat mit deinem Finger.<br>Weiche allen weißen Punkten aus und halte so lange wie möglich durch.</div>
+        <button id="start">SPIEL STARTEN</button>
+      </div>
+    </div>
+  </div>
+  <footer>FINGER BEWEGEN · PUNKTEN AUSWEICHEN · HIGHSCORE JAGEN</footer>
+</div>
+<script>
+(() => {
+  "use strict";
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay");
+  const startBtn = document.getElementById("start");
+  const scoreEl = document.getElementById("score");
+  const bestEl = document.getElementById("best");
+  const headline = document.getElementById("headline");
+  const message = document.getElementById("message");
+
+  const SIZE = 600;
+  const PLAYER_SIZE = 16;
+  let player, hazards, running = false, score = 0;
+  let startTime = 0, lastTime = 0, spawnTimer = 0, animationId = 0;
+  let best = readBest();
+  let activePointerId = null;
+
+  function readBest() {
+    try { return Number(localStorage.getItem("dotrun-best") || 0); }
+    catch (_) { return 0; }
+  }
+  function saveBest(value) {
+    try { localStorage.setItem("dotrun-best", String(value)); }
+    catch (_) { /* Spiel funktioniert auch ohne lokalen Speicher. */ }
+  }
+
+  bestEl.textContent = best;
+
+  function resetGame() {
+    player = { x: SIZE / 2, y: SIZE / 2, targetX: SIZE / 2, targetY: SIZE / 2 };
+    hazards = [];
+    score = 0;
+    spawnTimer = 0;
+    scoreEl.textContent = "0";
+    for (let i = 0; i < 5; i++) spawnHazard();
+  }
+
+  function spawnHazard() {
+    const edge = Math.floor(Math.random() * 4);
+    const offset = Math.random() * SIZE;
+    let x, y;
+    if (edge === 0) { x = offset; y = -12; }
+    else if (edge === 1) { x = SIZE + 12; y = offset; }
+    else if (edge === 2) { x = offset; y = SIZE + 12; }
+    else { x = -12; y = offset; }
+
+    const dx = player.x - x;
+    const dy = player.y - y;
+    const length = Math.hypot(dx, dy) || 1;
+    const speed = 65 + Math.random() * 45;
+    hazards.push({ x, y, vx: dx / length * speed, vy: dy / length * speed, r: 5 + Math.random() * 3 });
+  }
+
+  function updateTarget(event) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = SIZE / rect.width;
+    const scaleY = SIZE / rect.height;
+    const point = event.touches ? event.touches[0] : event;
+    if (!point) return;
+    player.targetX = clamp((point.clientX - rect.left) * scaleX, PLAYER_SIZE / 2, SIZE - PLAYER_SIZE / 2);
+    player.targetY = clamp((point.clientY - rect.top) * scaleY, PLAYER_SIZE / 2, SIZE - PLAYER_SIZE / 2);
+  }
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
+  canvas.addEventListener("pointerdown", event => {
+    if (!running) return;
+    activePointerId = event.pointerId;
+    try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
+    updateTarget(event);
+    event.preventDefault();
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (!running || (activePointerId !== null && event.pointerId !== activePointerId)) return;
+    if (activePointerId !== null) updateTarget(event);
+  });
+  function releasePointer(event) {
+    if (activePointerId === event.pointerId) activePointerId = null;
+  }
+  canvas.addEventListener("pointerup", releasePointer);
+  canvas.addEventListener("pointercancel", releasePointer);
+
+  // Touch fallback for older mobile browsers.
+  canvas.addEventListener("touchstart", event => {
+    if (running) { updateTarget(event); event.preventDefault(); }
+  }, { passive: false });
+  canvas.addEventListener("touchmove", event => {
+    if (running) { updateTarget(event); event.preventDefault(); }
+  }, { passive: false });
+
+  function startGame(event) {
+    if (event) event.preventDefault();
+    if (running) return;
+    if (animationId) cancelAnimationFrame(animationId);
+    resetGame();
+    const now = performance.now();
+    startTime = now;
+    lastTime = now;
+    running = true;
+    overlay.style.display = "none";
+    animationId = requestAnimationFrame(gameLoop);
+  }
+
+  function endGame() {
+    if (!running) return;
+    running = false;
+    if (animationId) cancelAnimationFrame(animationId);
+    animationId = 0;
+
+    const finalScore = Math.floor(score);
+    if (finalScore > best) {
+      best = finalScore;
+      saveBest(best);
+      bestEl.textContent = best;
+    }
+    headline.textContent = "GAME OVER";
+    message.innerHTML = `Du hast <b style="color:white">${finalScore}</b> Punkte erreicht.<br>Dein Bestwert: <b style="color:white">${best}</b>`;
+    startBtn.textContent = "NOCHMAL SPIELEN";
+    overlay.style.display = "flex";
+    draw();
+  }
+
+  function gameLoop(now) {
+    if (!running) return;
+    const dt = Math.min((now - lastTime) / 1000, 0.035);
+    lastTime = now;
+    score = (now - startTime) / 1000 * 10;
+    scoreEl.textContent = String(Math.floor(score));
+
+    const follow = Math.min(1, dt * 13);
+    player.x += (player.targetX - player.x) * follow;
+    player.y += (player.targetY - player.y) * follow;
+
+    const difficulty = 1 + Math.min(score / 100, 2.4);
+    spawnTimer += dt;
+    const spawnInterval = Math.max(0.22, 1.05 - score / 180);
+    if (spawnTimer >= spawnInterval) {
+      spawnTimer = 0;
+      spawnHazard();
+      if (score > 35 && Math.random() < 0.35) spawnHazard();
+    }
+
+    for (const hazard of hazards) {
+      hazard.x += hazard.vx * difficulty * dt;
+      hazard.y += hazard.vy * difficulty * dt;
+    }
+    hazards = hazards.filter(h => h.x > -35 && h.x < SIZE + 35 && h.y > -35 && h.y < SIZE + 35);
+
+    const half = PLAYER_SIZE / 2;
+    for (const h of hazards) {
+      const nearX = clamp(h.x, player.x - half, player.x + half);
+      const nearY = clamp(h.y, player.y - half, player.y + half);
+      if (Math.hypot(h.x - nearX, h.y - nearY) < h.r) {
+        endGame();
+        return;
+      }
+    }
+
+    draw();
+    animationId = requestAnimationFrame(gameLoop);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.strokeStyle = "#111";
+    ctx.lineWidth = 1;
+    for (let i = 30; i < SIZE; i += 30) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, SIZE); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(SIZE, i); ctx.stroke();
+    }
+    ctx.fillStyle = "#f4f4f4";
+    for (const h of (hazards || [])) {
+      ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
+    }
+    if (player) {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(player.x - PLAYER_SIZE / 2, player.y - PLAYER_SIZE / 2, PLAYER_SIZE, PLAYER_SIZE);
+    }
+  }
+
+  // click works with mouse, keyboard and most mobile browsers;
+  // pointerup is an additional mobile fallback. startGame prevents double starts.
+  startBtn.type = "button";
+  startBtn.addEventListener("click", startGame);
+  startBtn.addEventListener("pointerup", startGame);
+  startBtn.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") startGame(event);
+  });
+
+  resetGame();
+  draw();
+})();
+</script>
+</body>
+</html>
