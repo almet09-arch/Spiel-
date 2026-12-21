@@ -2,94 +2,248 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#17251d">
-<title>WILD SURVIVAL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#050505">
+<title>DOTRUN</title>
 <style>
-:root{color-scheme:dark;--glass:rgba(12,20,17,.76);--line:rgba(255,255,255,.17);--gold:#e7c98a}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b16;color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}button{font:inherit;color:#fff;border:1px solid var(--line);background:rgba(15,24,20,.82);backdrop-filter:blur(12px);border-radius:12px;padding:11px 15px;cursor:pointer}button:active{transform:scale(.97)}#game{position:fixed;inset:0}#loading{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#14251d,#24392b);z-index:20;text-align:center}#loading h1{font-size:clamp(34px,8vw,72px);letter-spacing:.13em;margin:0;text-shadow:0 5px 25px #0008}#loading p{color:#d4dfd4}#loadbar{height:5px;width:min(280px,70vw);background:#ffffff30;border-radius:9px;overflow:hidden;margin:22px auto}#loadbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}#hud{position:fixed;inset:0;pointer-events:none;z-index:4}.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 8px 30px #0003;border-radius:15px}.top{position:absolute;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.brand{font-weight:900;letter-spacing:.17em;font-size:13px;padding:12px 15px}.stats{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.meter{padding:8px 10px;min-width:76px}.meter small{display:block;color:#c3d0c3;font-size:9px;letter-spacing:.12em}.meter b{font-size:13px}.bar{height:4px;background:#ffffff25;border-radius:5px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:#c9d99d}.righttop{position:absolute;right:14px;top:95px;display:flex;gap:7px;pointer-events:auto}.righttop button{font-size:12px}.bottomleft{position:absolute;left:15px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:7px;align-items:end}.quick{padding:10px 12px;font-size:11px}.bottomright{position:absolute;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,62px);gap:9px;pointer-events:auto}.action{width:62px;height:62px;border-radius:50%;font-size:11px;font-weight:800;background:rgba(24,38,30,.76);border:1px solid #ffffff55;box-shadow:0 5px 16px #0004;touch-action:none}.action.main{background:rgba(177,145,86,.88);color:#182018}.hint{position:absolute;left:50%;top:19%;transform:translateX(-50%);padding:9px 14px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .2s}.hint.show{opacity:1}.joystick{position:absolute;left:20px;bottom:calc(24px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:#101a1680;border:1px solid #ffffff40;pointer-events:auto;display:none;touch-action:none}.stick{position:absolute;width:52px;height:52px;left:35px;top:35px;border-radius:50%;background:#dce7d4a8;border:1px solid #fff9;box-shadow:0 4px 15px #0005}.modal{position:fixed;inset:0;z-index:10;display:none;place-items:center;background:#050b08a8;padding:18px}.modal.open{display:grid}.sheet{width:min(560px,100%);max-height:min(78vh,700px);overflow:auto;padding:20px}.sheet h2{margin:0 0 7px;letter-spacing:.08em}.sub{color:#b6c3b8;font-size:13px;margin:0 0 17px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}.item{padding:13px;border:1px solid var(--line);border-radius:12px;background:#ffffff09}.item b{display:block;margin-bottom:5px}.item small{display:block;color:#b8c5ba;line-height:1.4;margin-bottom:10px}.item button{width:100%;font-size:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px}.inventoryline{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff18;padding:9px 0;color:#e4eadf}.close{float:right}.notice{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:8;padding:10px 16px;background:#111d17e8;border:1px solid #ffffff30;border-radius:12px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}.notice.show{opacity:1}#crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #ffffffaa;border-radius:50%;transform:translate(-50%,-50%);opacity:.7}.desktophelp{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:11px;color:#e2e8dfb0;white-space:nowrap;text-shadow:0 2px 4px #000;display:none}
-@media(hover:hover) and (pointer:fine){.desktophelp{display:block}.joystick{display:none!important}.bottomright{grid-template-columns:repeat(2,56px)}.action{width:56px;height:56px}}
-@media(max-width:600px){.brand{font-size:10px;padding:10px}.meter{min-width:62px;padding:7px}.meter small{font-size:8px}.meter b{font-size:11px}.righttop{top:76px}.righttop button{padding:9px;font-size:10px}.bottomleft{display:none}.joystick{display:block}.bottomright{grid-template-columns:repeat(2,54px);gap:7px}.action{width:54px;height:54px;font-size:10px}.hint{top:25%;font-size:11px}}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:#fff;font-family:Arial,Helvetica,sans-serif;touch-action:none}
+  body{display:flex;align-items:center;justify-content:center}
+  #app{width:min(100vw,680px);padding:16px;display:flex;flex-direction:column;gap:14px}
+  header{display:flex;justify-content:space-between;align-items:center}
+  .brand{font-size:13px;letter-spacing:5px;font-weight:800;color:#aaa}
+  .stats{display:flex;gap:22px;text-align:right}
+  .stat small{display:block;color:#777;font-size:10px;letter-spacing:2px;margin-bottom:4px}
+  .stat strong{font-size:20px;font-variant-numeric:tabular-nums}
+  #arena{width:100%;aspect-ratio:1/1;position:relative;background:#090909;border:1px solid #303030;border-radius:8px;overflow:hidden;box-shadow:0 0 45px #000}
+  canvas{display:block;width:100%;height:100%}
+  #overlay{position:absolute;inset:0;z-index:5;display:flex;pointer-events:auto;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:24px;text-align:center}
+  #panel{max-width:290px}
+  h1{font-size:34px;letter-spacing:7px;margin:0 0 12px}
+  #message{font-size:13px;line-height:1.6;color:#aaa;margin-bottom:22px}
+  button{position:relative;z-index:6;touch-action:manipulation;pointer-events:auto;cursor:pointer;border:0;border-radius:5px;background:#fff;color:#050505;font-size:12px;font-weight:800;letter-spacing:2px;padding:15px 26px;min-width:170px}
+  button:active{transform:scale(.97)}
+  footer{text-align:center;color:#666;font-size:11px;letter-spacing:1px}
+  @media(min-width:600px){#app{padding:22px} }
 </style>
 </head>
 <body>
-<div id="game"></div>
-<div id="loading"><div><h1>WILD SURVIVAL</h1><p>Eine neue Welt wartet auf dich.</p><div id="loadbar"><i id="progress"></i></div><small id="loadtext">Welt wird erschaffen …</small></div></div>
-<div id="hud">
- <div class="top"><div class="brand panel">WILD <span style="color:var(--gold)">SURVIVAL</span></div><div class="stats">
-  <div class="meter panel"><small>LEBEN</small><b id="healthText">100 / 100</b><div class="bar"><i id="healthBar"></i></div></div>
-  <div class="meter panel"><small>HUNGER</small><b id="foodText">100 / 100</b><div class="bar"><i id="foodBar"></i></div></div>
-  <div class="meter panel"><small>ENERGIE</small><b id="staminaText">100 / 100</b><div class="bar"><i id="staminaBar"></i></div></div>
- </div></div>
- <div class="righttop"><button id="mapBtn">🗺 KARTE</button><button id="craftBtn">⚒ CRAFTING</button><button id="menuBtn">Ⅱ MENÜ</button></div>
- <div class="hint panel" id="hint">E – Sammeln</div><div id="crosshair"></div>
- <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
- <div class="bottomleft"><button class="quick" id="invBtn">🎒 INVENTAR</button><button class="quick" id="buildBtn">🏕 BAUEN</button></div>
- <div class="bottomright"><button class="action" id="jumpBtn">SPRINGEN</button><button class="action" id="runBtn">RENNEN</button><button class="action" id="useBtn">SAMMELN</button><button class="action main" id="buildTouch">BAUEN</button></div>
- <div class="desktophelp">WASD bewegen · Maus schauen · Shift rennen · Leertaste springen · E sammeln · Tab Inventar · B bauen</div>
+<div id="app">
+  <header>
+    <div class="brand">DOTRUN</div>
+    <div class="stats">
+      <div class="stat"><small>PUNKTE</small><strong id="score">0</strong></div>
+      <div class="stat"><small>BESTWERT</small><strong id="best">0</strong></div>
+    </div>
+  </header>
+  <div id="arena">
+    <canvas id="game" width="600" height="600" aria-label="Spielfeld"></canvas>
+    <div id="overlay">
+      <div id="panel">
+        <h1 id="headline">DOTRUN</h1>
+        <div id="message">Steuere das weiße Quadrat mit deinem Finger.<br>Weiche allen weißen Punkten aus und halte so lange wie möglich durch.</div>
+        <button id="start">SPIEL STARTEN</button>
+      </div>
+    </div>
+  </div>
+  <footer>FINGER BEWEGEN · PUNKTEN AUSWEICHEN · HIGHSCORE JAGEN</footer>
 </div>
-<div class="notice" id="notice"></div>
-<div class="modal" id="modal"><div class="sheet panel"><button class="close" id="closeModal">SCHLIESSEN ✕</button><div id="modalContent"></div></div></div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const $=id=>document.getElementById(id);
-const state={health:100,hunger:100,stamina:100,wood:0,stone:0,berries:0,fiber:0,food:0,day:0,buildings:[],collected:[],selected:null};
-let scene,camera,renderer,clock,player,worldObjects=[],collectibles=[],animals=[],keys={},yaw=0,pitch=-.18,velocityY=0,onGround=true,moveX=0,moveY=0,runHeld=false,lookPointer=null,lastLookX=0,lastLookY=0,gameStarted=false,nearby=null,toastTimer,dayTime=0;
-const saveKey='wild-survival-save-v1';
-function notify(t){const n=$('notice');n.textContent=t;n.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('show'),2100)}
-function save(){try{const data={...state,player:{x:player.position.x,z:player.position.z}};localStorage.setItem(saveKey,JSON.stringify(data))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(saveKey)||'null');if(d){Object.assign(state,d);if(d.player&&player){player.position.set(d.player.x,1.8,d.player.z)}}}catch(e){}}
-function mat(color,rough=.9){return new THREE.MeshStandardMaterial({color,roughness:rough})}
-function mesh(geo,material,x,y,z,parent=scene){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function terrainHeight(x,z){return Math.sin(x*.035)*1.5+Math.cos(z*.045)*1.25+Math.sin((x+z)*.021)*1.1}
-function makeTree(x,z,scale=1){const y=terrainHeight(x,z),g=new THREE.Group();g.position.set(x,y,z);scene.add(g);const trunk=mesh(new THREE.CylinderGeometry(.22*scale,.36*scale,2.7*scale,7),mat(0x62452e),0,1.35*scale,0,g);trunk.castShadow=true;for(let i=0;i<4;i++){const r=(2.0-i*.27)*scale;const crown=mesh(new THREE.ConeGeometry(r,2.8*scale,8),mat([0x294a34,0x31583b,0x3c6544][i%3]),0,(2.3+i*.72)*scale,0,g);crown.rotation.y=i*.4}worldObjects.push(g);return g}
-function makeRock(x,z,s=1){const y=terrainHeight(x,z);const r=mesh(new THREE.DodecahedronGeometry(s,1),mat(0x777b70),x,y+s*.55,z);r.scale.set(1.25,.8,1);r.rotation.set(Math.random(),Math.random(),Math.random());collectibles.push({mesh:r,type:'stone',amount:2+Math.floor(Math.random()*3),name:'Stein'});return r}
-function makeBush(x,z){const y=terrainHeight(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);for(let i=0;i<5;i++){const b=mesh(new THREE.IcosahedronGeometry(.55+Math.random()*.25,1),mat(0x476c3d), (Math.random()-.5)*.8,.45+Math.random()*.3,(Math.random()-.5)*.8,g);b.scale.y=.7}const berries=mesh(new THREE.SphereGeometry(.12,8,6),mat(0xb33e42),0,.95,0,g);collectibles.push({mesh:g,type:'berries',amount:3,name:'Waldbeeren'});return g}
-function makeLog(x,z){const y=terrainHeight(x,z);const log=mesh(new THREE.CylinderGeometry(.19,.22,2.2,8),mat(0x765034),x,y+.25,z);log.rotation.z=Math.PI/2;collectibles.push({mesh:log,type:'wood',amount:3,name:'Holz'});}
-function createWorld(){
- scene=new THREE.Scene();scene.background=new THREE.Color(0x9db7c0);scene.fog=new THREE.FogExp2(0x9db7c0,.0065);
- camera=new THREE.PerspectiveCamera(67,innerWidth/innerHeight,.1,450);
- renderer=new THREE.WebGLRenderer({antialias:innerWidth>700,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.35:1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;$('game').appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xd9e8ef,0x34452c,1.55));const sun=new THREE.DirectionalLight(0xffe6bd,2.2);sun.position.set(-45,70,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);scene.userData.sun=sun;
- const groundGeo=new THREE.PlaneGeometry(420,420,100,100);groundGeo.rotateX(-Math.PI/2);const p=groundGeo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,terrainHeight(x,z))}groundGeo.computeVertexNormals();const ground=mesh(groundGeo,new THREE.MeshStandardMaterial({color:0x54744a,roughness:1}),0,0,0);ground.receiveShadow=true;
- const water=mesh(new THREE.PlaneGeometry(42,34),new THREE.MeshStandardMaterial({color:0x4c8790,roughness:.22,metalness:.1,transparent:true,opacity:.88}),27,terrainHeight(27,8)+.22,8);water.rotation.x=-Math.PI/2;water.position.y=terrainHeight(27,8)+.22;
- // distant mountain silhouettes
- for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=155+Math.random()*22,x=Math.cos(a)*r,z=Math.sin(a)*r;const m=mesh(new THREE.ConeGeometry(18+Math.random()*18,35+Math.random()*30,7),mat(0x657a70),x,terrainHeight(x,z)+17,z);m.rotation.y=Math.random()*6}
- for(let i=0;i<245;i++){const x=(Math.random()-.5)*270,z=(Math.random()-.5)*270;if(Math.hypot(x,z)<13)continue;makeTree(x,z,.72+Math.random()*.75)}
- for(let i=0;i<80;i++){const x=(Math.random()-.5)*180,z=(Math.random()-.5)*180;if(Math.hypot(x,z)<9)continue;makeBush(x,z)}
- for(let i=0;i<50;i++){const x=(Math.random()-.5)*190,z=(Math.random()-.5)*190;if(Math.hypot(x,z)<10)continue;makeRock(x,z,.45+Math.random()*.55)}
- for(let i=0;i<18;i++){const x=(Math.random()-.5)*150,z=(Math.random()-.5)*150;if(Math.hypot(x,z)<8)continue;makeLog(x,z)}
- // path and small abandoned cabin
- const path=mesh(new THREE.PlaneGeometry(5,75),mat(0x8c8060),-8,.05,-32);path.rotation.x=-Math.PI/2;path.rotation.z=-.12;
- makeCabin(-15,-18);
- // wildlife: simple recognizable deer silhouettes
- for(let i=0;i<7;i++)makeDeer((Math.random()-.5)*90,(Math.random()-.5)*90);
-}
-function makeCabin(x,z){const y=terrainHeight(x,z),wood=mat(0x735338),roof=mat(0x3d4740),stone=mat(0x77796d);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);mesh(new THREE.BoxGeometry(7,4.2,6),wood,0,2.1,0,g);mesh(new THREE.BoxGeometry(7.7,.45,6.7),roof,0,4.2,0,g);const door=mesh(new THREE.BoxGeometry(1.3,2.5,.18),mat(0x30271f),0,1.25,3.08,g);mesh(new THREE.BoxGeometry(1.2,.9,.12),mat(0x9dbbc0),-2,2.4,3.1,g);mesh(new THREE.BoxGeometry(1.2,.9,.12),mat(0x9dbbc0),2,2.4,3.1,g);g.userData.cabin=true}
-function makeDeer(x,z){const g=new THREE.Group();g.position.set(x,terrainHeight(x,z),z);scene.add(g);const brown=mat(0x9a7049),dark=mat(0x30281e);mesh(new THREE.BoxGeometry(.8,1.25,1.65),brown,0,1.05,0,g);mesh(new THREE.SphereGeometry(.38,10,8),brown,0,1.95,.68,g);mesh(new THREE.CylinderGeometry(.06,.08,.8,6),dark,-.27,.45,-.4,g).rotation.z=-.08;mesh(new THREE.CylinderGeometry(.06,.08,.8,6),dark,.27,.45,-.4,g);mesh(new THREE.CylinderGeometry(.05,.07,.8,6),dark,-.27,.45,.4,g);mesh(new THREE.CylinderGeometry(.05,.07,.8,6),dark,.27,.45,.4,g);g.userData={animal:true,origin:new THREE.Vector3(x,0,z),phase:Math.random()*6};animals.push(g)}
-function createPlayer(){player=new THREE.Group();const body=mesh(new THREE.CapsuleGeometry(.43,.95,4,8),mat(0x354c40),0,0,0,player);body.position.y=.95;const head=mesh(new THREE.SphereGeometry(.29,12,10),mat(0xc69b78),0,1.85,0,player);head.scale.set(.9,1.05,.9);player.position.set(0,terrainHeight(0,0),0);scene.add(player)}
-function updateCamera(){const target=new THREE.Vector3(player.position.x,player.position.y+1.55,player.position.z);const distance=6.7;const offset=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*distance,Math.sin(pitch)*distance+1.2,Math.cos(yaw)*Math.cos(pitch)*distance);camera.position.copy(target).add(offset);camera.lookAt(target)}
-function addBuilding(type){const x=player.position.x+Math.sin(yaw)*4,z=player.position.z+Math.cos(yaw)*4,y=terrainHeight(x,z);let g=new THREE.Group();g.position.set(x,y,z);scene.add(g);const wood=mat(0x8b6844);if(type==='campfire'){mesh(new THREE.CylinderGeometry(.8,.9,.22,9),mat(0x66665b),0,.12,0,g);for(let i=0;i<5;i++){const l=mesh(new THREE.CylinderGeometry(.09,.11,1.6,6),wood,0,.32,0,g);l.rotation.y=i*Math.PI/5;l.rotation.z=Math.PI/2}const flame=mesh(new THREE.ConeGeometry(.35,1.2,8),new THREE.MeshBasicMaterial({color:0xff9a38}),0,.95,0,g);g.userData.flame=flame}else if(type==='wall'){mesh(new THREE.BoxGeometry(4,2.8,.3),wood,0,1.4,0,g);for(let i=-1;i<=1;i++)mesh(new THREE.BoxGeometry(.13,2.9,.38),mat(0x60452f),i*1.35,1.4,0,g)}else{mesh(new THREE.BoxGeometry(3.4,2.5,3.4),wood,0,1.25,0,g);mesh(new THREE.ConeGeometry(2.8,1.8,4),mat(0x465746),0,3.25,0,g).rotation.y=Math.PI/4}state.buildings.push({type,x,z});notify(type==='campfire'?'Lagerfeuer gebaut!':type==='wall'?'Wand gebaut!':'Hütte gebaut!');save()}
-function openModal(title,subtitle,html){$('modalContent').innerHTML='<h2>'+title+'</h2><p class="sub">'+subtitle+'</p>'+html;$('modal').classList.add('open')}
-function closeModal(){$('modal').classList.remove('open')}
-function inventory(){const rows=[['Holz',state.wood],['Steine',state.stone],['Waldbeeren',state.berries],['Fasern',state.fiber],['Essen',state.food]];$('modalContent').innerHTML='<h2>INVENTAR</h2><p class="sub">Deine gesammelten Ressourcen</p>'+rows.map(r=>'<div class="inventoryline"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');$('modal').classList.add('open')}
-function crafting(){openModal('CRAFTING','Stelle nützliche Dinge aus deinen Ressourcen her.','<div class="grid"><div class="item"><b>🍎 Beerensnack</b><small>3 Waldbeeren → 1 Essen</small><button data-craft="food">HERSTELLEN</button></div><div class="item"><b>🪓 Einfaches Werkzeug</b><small>4 Holz + 3 Steine</small><button data-craft="tool">HERSTELLEN</button></div><div class="item"><b>🧵 Faserseil</b><small>3 Fasern → 1 Seil</small><button data-craft="rope">HERSTELLEN</button></div></div>');$('modalContent').querySelectorAll('[data-craft]').forEach(b=>b.onclick=()=>{const t=b.dataset.craft;if(t==='food'&&state.berries>=3){state.berries-=3;state.food++}else if(t==='tool'&&state.wood>=4&&state.stone>=3){state.wood-=4;state.stone-=3;state.tool=true}else if(t==='rope'&&state.fiber>=3){state.fiber-=3;state.rope=(state.rope||0)+1}else{notify('Dafür fehlen Ressourcen.');return}save();notify('Herstellung abgeschlossen!');crafting()})}
-function buildingMenu(){openModal('BAUEN','Platziere deine erste kleine Basis in der Wildnis.','<div class="grid"><div class="item"><b>🏕 Holzhütte</b><small>12 Holz · 5 Steine</small><button data-build="hut">BAUEN</button></div><div class="item"><b>🪵 Holzwand</b><small>5 Holz</small><button data-build="wall">BAUEN</button></div><div class="item"><b>🔥 Lagerfeuer</b><small>4 Holz · 2 Steine</small><button data-build="campfire">BAUEN</button></div></div>');$('modalContent').querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{const t=b.dataset.build,cost=t==='hut'?[12,5]:t==='wall'?[5,0]:[4,2];if(state.wood<cost[0]||state.stone<cost[1]){notify('Nicht genügend Ressourcen.');return}state.wood-=cost[0];state.stone-=cost[1];addBuilding(t);closeModal()})}
-function mapMenu(){openModal('WELTKARTE','Du befindest dich in einem großen Waldgebiet.','<div class="item" style="text-align:center;padding:25px;background:linear-gradient(145deg,#38583e,#74905a);"><div style="font-size:38px">🌲 🏞️ 🌲</div><b>Waldgebiet</b><small>Dein Lager: '+Math.round(player.position.x)+', '+Math.round(player.position.z)+'<br>Entdecke Seen, Wälder und verlassene Orte.</small></div>')}
-function menu(){openModal('PAUSE','Dein Fortschritt wird automatisch gespeichert.','<div class="grid"><div class="item"><b>Fortsetzen</b><small>Zurück in die Wildnis</small><button id="resume">WEITER</button></div><div class="item"><b>Speichern</b><small>Spielstand sichern</small><button id="saveNow">SPEICHERN</button></div><div class="item"><b>Neues Spiel</b><small>Setzt deinen aktuellen Spielstand zurück.</small><button id="newGame">NEU STARTEN</button></div></div>');$('modalContent').querySelector('#resume').onclick=closeModal;$('modalContent').querySelector('#saveNow').onclick=()=>{save();notify('Spielstand gespeichert.');closeModal()};$('modalContent').querySelector('#newGame').onclick=()=>{if(confirm('Wirklich einen neuen Spielstand starten?')){localStorage.removeItem(saveKey);location.reload()}}}
-function collect(){if(!nearby){notify('Hier gibt es gerade nichts zum Sammeln.');return}const o=nearby;state[o.type]=(state[o.type]||0)+o.amount;scene.remove(o.mesh);collectibles=collectibles.filter(x=>x!==o);notify(o.amount+' '+o.name+' gesammelt');nearby=null;$('hint').classList.remove('show');save();updateHUD()}
-function updateHUD(){for(const [key,label] of [['health','health'],['hunger','food'],['stamina','stamina']]){$(label+'Text').textContent=Math.round(state[key])+' / 100';$(label+'Bar').style.width=state[key]+'%';$(label+'Bar').style.background=key==='health'?'#d77b68':key==='hunger'?'#e4c47f':'#a9d39b'}}
-function update(dt){if(!gameStarted)return;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-moveY;const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+moveX;const len=Math.hypot(forward,side);let speed=(runHeld||keys.ShiftLeft?8:4.7);if(state.stamina<5)speed=3.3;if(len>0){const f=forward/len,s=side/len;const dx=Math.sin(yaw)*f+Math.cos(yaw)*s,dz=Math.cos(yaw)*f-Math.sin(yaw)*s;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;player.rotation.y=Math.atan2(dx,dz)}player.position.y=terrainHeight(player.position.x,player.position.z);if(keys.Space&&onGround){velocityY=6;onGround=false}if(!onGround){velocityY-=16*dt;player.position.y+=velocityY*dt;if(player.position.y<=terrainHeight(player.position.x,player.position.z)){player.position.y=terrainHeight(player.position.x,player.position.z);velocityY=0;onGround=true}}if(len>0&&(runHeld||keys.ShiftLeft))state.stamina=Math.max(0,state.stamina-18*dt);else state.stamina=Math.min(100,state.stamina+12*dt);state.hunger=Math.max(0,state.hunger-.12*dt);if(state.hunger<=0)state.health=Math.max(0,state.health-.6*dt);dayTime+=dt*.012;const sun=scene.userData.sun;sun.position.set(Math.cos(dayTime)*60,Math.max(8,Math.sin(dayTime)*70),30);const daylight=Math.max(.12,Math.sin(dayTime)*.5+.5);sun.intensity=.45+daylight*2;scene.background.setHSL(.55,.18,.22+daylight*.32);scene.fog.color.copy(scene.background);camera.fov=67;camera.updateProjectionMatrix();for(const a of animals){a.userData.phase+=dt*.4;a.position.x=a.userData.origin.x+Math.sin(a.userData.phase)*3;a.position.z=a.userData.origin.z+Math.cos(a.userData.phase*.7)*3;a.position.y=terrainHeight(a.position.x,a.position.z)}let closest=null,dist=4.2;for(const o of collectibles){const d=Math.hypot(o.mesh.position.x-player.position.x,o.mesh.position.z-player.position.z);if(d<dist){dist=d;closest=o}}nearby=closest;if(closest){$('hint').textContent='E / SAMMELN – '+closest.name;$('hint').classList.add('show')}else $('hint').classList.remove('show');if(Math.random()<.008)save();updateHUD();updateCamera();if(state.health<=0){state.health=50;state.hunger=35;notify('Du bist erschöpft. Ruhe dich aus und sammle Nahrung.');save()}}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera)}
-function start(){clock=new THREE.Clock();createWorld();createPlayer();load();updateCamera();window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.35:1.8))});$('progress').style.width='100%';$('loadtext').textContent='Deine Welt ist bereit';setTimeout(()=>$('loading').style.display='none',500);gameStarted=true;animate();updateHUD();notify('Willkommen! Sammle Holz und Steine, um deine Basis zu bauen.')}
-window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyE')collect();if(e.code==='Tab'){e.preventDefault();inventory()}if(e.code==='KeyB')buildingMenu();if(e.code==='Escape')menu()});
-window.addEventListener('keyup',e=>keys[e.code]=false);
-$('useBtn').onclick=collect;$('invBtn').onclick=inventory;$('craftBtn').onclick=crafting;$('buildBtn').onclick=buildingMenu;$('buildTouch').onclick=buildingMenu;$('mapBtn').onclick=mapMenu;$('menuBtn').onclick=menu;$('closeModal').onclick=closeModal;$('jumpBtn').onpointerdown=()=>keys.Space=true;$('jumpBtn').onpointerup=$('jumpBtn').onpointerleave=()=>keys.Space=false;$('runBtn').onpointerdown=()=>runHeld=true;$('runBtn').onpointerup=$('runBtn').onpointerleave=()=>runHeld=false;
-const joy=$('joystick'),stick=$('stick');let joyId=null;joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=38,len=Math.hypot(dx,dy),k=len>max?max/len:1;stick.style.transform='translate('+dx*k+'px,'+dy*k+'px)';moveX=dx*k/max;moveY=dy*k/max}function joyEnd(){joyId=null;moveX=moveY=0;stick.style.transform='translate(0,0)'}joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
-rendererStart();
-function rendererStart(){try{start()}catch(e){$('loading').innerHTML='<div><h2>Spiel konnte nicht geladen werden</h2><p>Bitte lade die Seite neu und prüfe deine Internetverbindung.</p><small>'+String(e.message||e)+'</small></div>'}}
-let dragging=false;renderer?.domElement?.addEventListener('pointerdown',()=>dragging=true);window.addEventListener('pointerup',()=>dragging=false);window.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&e.buttons===1&&dragging){yaw-=(e.movementX||0)*.004;pitch=Math.max(-.55,Math.min(.2,pitch-(e.movementY||0)*.003))}});
-let touchLook=null;document.addEventListener('touchstart',e=>{for(const t of e.changedTouches){if(t.clientX>innerWidth*.42&&t.clientY<innerHeight-160&&!touchLook)touchLook={id:t.identifier,x:t.clientX,y:t.clientY}}},{passive:true});document.addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(touchLook&&t.identifier===touchLook.id){const dx=t.clientX-touchLook.x,dy=t.clientY-touchLook.y;yaw-=dx*.006;pitch=Math.max(-.55,Math.min(.2,pitch-dy*.004));touchLook.x=t.clientX;touchLook.y=t.clientY}}},{passive:true});document.addEventListener('touchend',e=>{for(const t of e.changedTouches)if(touchLook&&t.identifier===touchLook.id)touchLook=null},{passive:true});
+<script>
+(() => {
+  "use strict";
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const overlay = document.getElementById("overlay");
+  const startBtn = document.getElementById("start");
+  const scoreEl = document.getElementById("score");
+  const bestEl = document.getElementById("best");
+  const headline = document.getElementById("headline");
+  const message = document.getElementById("message");
+
+  const SIZE = 600;
+  const PLAYER_SIZE = 16;
+  let player, hazards, running = false, score = 0;
+  let startTime = 0, lastTime = 0, spawnTimer = 0, animationId = 0;
+  let best = readBest();
+  let activePointerId = null;
+
+  function readBest() {
+    try { return Number(localStorage.getItem("dotrun-best") || 0); }
+    catch (_) { return 0; }
+  }
+  function saveBest(value) {
+    try { localStorage.setItem("dotrun-best", String(value)); }
+    catch (_) { /* Spiel funktioniert auch ohne lokalen Speicher. */ }
+  }
+
+  bestEl.textContent = best;
+
+  function resetGame() {
+    player = { x: SIZE / 2, y: SIZE / 2, targetX: SIZE / 2, targetY: SIZE / 2 };
+    hazards = [];
+    score = 0;
+    spawnTimer = 0;
+    scoreEl.textContent = "0";
+    for (let i = 0; i < 4; i++) spawnHazard();
+  }
+
+  function spawnHazard() {
+    const edge = Math.floor(Math.random() * 4);
+    const offset = Math.random() * SIZE;
+    let x, y;
+    if (edge === 0) { x = offset; y = -12; }
+    else if (edge === 1) { x = SIZE + 12; y = offset; }
+    else if (edge === 2) { x = offset; y = SIZE + 12; }
+    else { x = -12; y = offset; }
+
+    const dx = player.x - x;
+    const dy = player.y - y;
+    const length = Math.hypot(dx, dy) || 1;
+    const speed = 48 + Math.random() * 32;
+    hazards.push({ x, y, vx: dx / length * speed, vy: dy / length * speed, r: 5 + Math.random() * 3 });
+  }
+
+  function updateTarget(event) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = SIZE / rect.width;
+    const scaleY = SIZE / rect.height;
+    const point = event.touches ? event.touches[0] : event;
+    if (!point) return;
+    player.targetX = clamp((point.clientX - rect.left) * scaleX, PLAYER_SIZE / 2, SIZE - PLAYER_SIZE / 2);
+    player.targetY = clamp((point.clientY - rect.top) * scaleY, PLAYER_SIZE / 2, SIZE - PLAYER_SIZE / 2);
+  }
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
+  canvas.addEventListener("pointerdown", event => {
+    if (!running) return;
+    activePointerId = event.pointerId;
+    try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
+    updateTarget(event);
+    event.preventDefault();
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (!running || (activePointerId !== null && event.pointerId !== activePointerId)) return;
+    if (activePointerId !== null) updateTarget(event);
+  });
+  function releasePointer(event) {
+    if (activePointerId === event.pointerId) activePointerId = null;
+  }
+  canvas.addEventListener("pointerup", releasePointer);
+  canvas.addEventListener("pointercancel", releasePointer);
+
+  // Touch fallback for older mobile browsers.
+  canvas.addEventListener("touchstart", event => {
+    if (running) { updateTarget(event); event.preventDefault(); }
+  }, { passive: false });
+  canvas.addEventListener("touchmove", event => {
+    if (running) { updateTarget(event); event.preventDefault(); }
+  }, { passive: false });
+
+  function startGame(event) {
+    if (event) event.preventDefault();
+    if (running) return;
+    if (animationId) cancelAnimationFrame(animationId);
+    resetGame();
+    const now = performance.now();
+    startTime = now;
+    lastTime = now;
+    running = true;
+    overlay.style.display = "none";
+    animationId = requestAnimationFrame(gameLoop);
+  }
+
+  function endGame() {
+    if (!running) return;
+    running = false;
+    if (animationId) cancelAnimationFrame(animationId);
+    animationId = 0;
+
+    const finalScore = Math.floor(score);
+    if (finalScore > best) {
+      best = finalScore;
+      saveBest(best);
+      bestEl.textContent = best;
+    }
+    headline.textContent = "GAME OVER";
+    message.innerHTML = `Du hast <b style="color:white">${finalScore}</b> Punkte erreicht.<br>Dein Bestwert: <b style="color:white">${best}</b>`;
+    startBtn.textContent = "NOCHMAL SPIELEN";
+    overlay.style.display = "flex";
+    draw();
+  }
+
+  function gameLoop(now) {
+    if (!running) return;
+    const dt = Math.min((now - lastTime) / 1000, 0.035);
+    lastTime = now;
+    score = (now - startTime) / 1000 * 10;
+    scoreEl.textContent = String(Math.floor(score));
+
+    const follow = Math.min(1, dt * 13);
+    player.x += (player.targetX - player.x) * follow;
+    player.y += (player.targetY - player.y) * follow;
+
+    const difficulty = 1 + Math.min(score / 180, 1.2);
+    spawnTimer += dt;
+    const spawnInterval = Math.max(0.42, 1.35 - score / 320);
+    if (spawnTimer >= spawnInterval) {
+      spawnTimer = 0;
+      spawnHazard();
+      if (score > 60 && Math.random() < 0.2) spawnHazard();
+    }
+
+    for (const hazard of hazards) {
+      hazard.x += hazard.vx * difficulty * dt;
+      hazard.y += hazard.vy * difficulty * dt;
+    }
+    hazards = hazards.filter(h => h.x > -35 && h.x < SIZE + 35 && h.y > -35 && h.y < SIZE + 35);
+
+    const half = PLAYER_SIZE / 2;
+    for (const h of hazards) {
+      const nearX = clamp(h.x, player.x - half, player.x + half);
+      const nearY = clamp(h.y, player.y - half, player.y + half);
+      if (Math.hypot(h.x - nearX, h.y - nearY) < h.r) {
+        endGame();
+        return;
+      }
+    }
+
+    draw();
+    animationId = requestAnimationFrame(gameLoop);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.strokeStyle = "#111";
+    ctx.lineWidth = 1;
+    for (let i = 30; i < SIZE; i += 30) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, SIZE); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(SIZE, i); ctx.stroke();
+    }
+    ctx.fillStyle = "#f4f4f4";
+    for (const h of (hazards || [])) {
+      ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
+    }
+    if (player) {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(player.x - PLAYER_SIZE / 2, player.y - PLAYER_SIZE / 2, PLAYER_SIZE, PLAYER_SIZE);
+    }
+  }
+
+  // click works with mouse, keyboard and most mobile browsers;
+  // pointerup is an additional mobile fallback. startGame prevents double starts.
+  startBtn.type = "button";
+  startBtn.addEventListener("click", startGame);
+  startBtn.addEventListener("pointerup", startGame);
+  startBtn.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") startGame(event);
+  });
+
+  resetGame();
+  draw();
+})();
 </script>
 </body>
 </html>
